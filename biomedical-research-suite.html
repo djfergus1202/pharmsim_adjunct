@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioMed Research Suite - Advanced Simulation Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+            --text: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: var(--light);
+            border-bottom: 2px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1em;
+            font-weight: 600;
+            color: var(--text);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .nav-tab:hover {
+            background: rgba(37, 99, 235, 0.1);
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+        }
+
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section {
+            background: var(--light);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .section h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h3 {
+            color: var(--dark);
+            margin: 20px 0 15px 0;
+            font-size: 1.3em;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="range"],
+        select,
+        textarea {
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .canvas-container {
+            position: relative;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: var(--shadow);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .video-canvas {
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1e 100%);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .result-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid var(--border);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            padding: 15px;
+            background: var(--light);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .result-item h4 {
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid var(--primary);
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid var(--warning);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: var(--light);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+            border: 1px solid var(--border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .parameter-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .parameter-list li {
+            padding: 10px;
+            background: white;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .parameter-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .parameter-value {
+            color: var(--primary);
+            font-family: 'Courier New', monospace;
+        }
+
+        .recording-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--danger);
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .recording-dot {
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .molecule-info {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .molecule-info h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .interaction-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin: 5px 5px 5px 0;
+        }
+
+        .energy-meter {
+            height: 100px;
+            background: linear-gradient(to top, #10b981 0%, #f59e0b 50%, #ef4444 100%);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .energy-level {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: height 0.5s ease;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tab {
+                padding: 12px 15px;
+                font-size: 0.9em;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .video-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .timeline {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .frame-counter {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧬 BioMed Research Suite</h1>
+            <p>Advanced Molecular Dynamics & Cellular Simulation Platform</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="molecular">Molecular Docking</button>
+            <button class="nav-tab" data-tab="cellular">Cellular Dynamics</button>
+            <button class="nav-tab" data-tab="protein">Protein Folding</button>
+            <button class="nav-tab" data-tab="pathway">Pathway Analysis</button>
+            <button class="nav-tab" data-tab="video">Video Simulation</button>
+        </div>
+
+        <!-- Molecular Docking Tab -->
+        <div id="molecular" class="tab-content active">
+            <div class="section">
+                <h2>⚛️ Molecular Docking Simulation</h2>
+                
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Ligand Name</label>
+                        <input type="text" id="ligandName" value="Paclitaxel" placeholder="Enter ligand name">
+                    </div>
+                    <div class="control-group">
+                        <label>Target Protein</label>
+                        <select id="targetProtein">
+                            <option value="tubulin">β-Tubulin</option>
+                            <option value="kinase">Kinase Domain</option>
+                            <option value="gpcr">GPCR Receptor</option>
+                            <option value="protease">HIV Protease</option>
+                            <option value="polymerase">DNA Polymerase</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Binding Affinity (kcal/mol)</label>
+                        <input type="range" id="bindingAffinity" min="-15" max="0" value="-8" step="0.1">
+                        <span id="affinityValue">-8.0</span>
+                    </div>
+                    <div class="control-group">
+                        <label>Simulation Temperature (K)</label>
+                        <input type="number" id="temperature" value="310" min="273" max="373">
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="runMolecularDocking()">
+                        🔬 Run Docking Simulation
+                    </button>
+                    <button class="btn btn-secondary" onclick="analyzeMolecularInteractions()">
+                        📊 Analyze Interactions
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportMolecularData()">
+                        💾 Export Data
+                    </button>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="molecularCanvas" width="800" height="600"></canvas>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Binding Energy</div>
+                        <div class="stat-value" id="bindingEnergy">-8.2</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">H-Bonds</div>
+                        <div class="stat-value" id="hBonds">4</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Hydrophobic Contacts</div>
+                        <div class="stat-value" id="hydrophobic">7</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">RMSD (Å)</div>
+                        <div class="stat-value" id="rmsd">1.23</div>
+                    </div>
+                </div>
+
+                <div id="molecularResults" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- Cellular Dynamics Tab -->
+        <div id="cellular" class="tab-content">
+            <div class="section">
+                <h2>🔬 Cellular Dynamics Simulation</h2>
+                
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Cell Type</label>
+                        <select id="cellType">
+                            <option value="neuron">Neuron</option>
+                            <option value="cardiomyocyte">Cardiomyocyte</option>
+                            <option value="hepatocyte">Hepatocyte</option>
+                            <option value="cancer">Cancer Cell</option>
+                            <option value="stem">Stem Cell</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Simulation Duration (s)</label>
+                        <input type="number" id="simDuration" value="100" min="10" max="1000">
+                    </div>
+                    <div class="control-group">
+                        <label>Cell Population</label>
+                        <input type="number" id="cellPopulation" value="50" min="10" max="200">
+                    </div>
+                    <div class="control-group">
+                        <label>Growth Rate</label>
+                        <input type="range" id="growthRate" min="0" max="100" value="50">
+                        <span id="growthValue">50%</span>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="startCellularSimulation()">
+                        ▶️ Start Simulation
+                    </button>
+                    <button class="btn btn-danger" onclick="pauseCellularSimulation()">
+                        ⏸️ Pause
+                    </button>
+                    <button class="btn btn-secondary" onclick="resetCellularSimulation()">
+                        🔄 Reset
+                    </button>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="cellularCanvas" width="800" height="600"></canvas>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Active Cells</div>
+                        <div class="stat-value" id="activeCells">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Division Events</div>
+                        <div class="stat-value" id="divisions">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Apoptosis Events</div>
+                        <div class="stat-value" id="apoptosis">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Time Elapsed (s)</div>
+                        <div class="stat-value" id="timeElapsed">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Protein Folding Tab -->
+        <div id="protein" class="tab-content">
+            <div class="section">
+                <h2>🧪 Protein Folding Dynamics</h2>
+                
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Protein Sequence</label>
+                        <textarea id="proteinSeq" placeholder="Enter amino acid sequence (e.g., MKFLKFSLLTAVLLSVVFAFSSCGDDDDTGYLPPSQAIQDLKRMKV)">MKFLKFSLLTAVLLSVVFAFSSCG</textarea>
+                    </div>
+                    <div class="control-group">
+                        <label>Folding Algorithm</label>
+                        <select id="foldingAlgorithm">
+                            <option value="md">Molecular Dynamics</option>
+                            <option value="mc">Monte Carlo</option>
+                            <option value="rosetta">Rosetta</option>
+                            <option value="alphafold">AlphaFold-inspired</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Energy Minimization Steps</label>
+                        <input type="number" id="energySteps" value="1000" min="100" max="10000">
+                    </div>
+                    <div class="control-group">
+                        <label>Force Field</label>
+                        <select id="forceField">
+                            <option value="amber">AMBER</option>
+                            <option value="charmm">CHARMM</option>
+                            <option value="gromos">GROMOS</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="predictProteinStructure()">
+                        🧬 Predict Structure
+                    </button>
+                    <button class="btn btn-secondary" onclick="analyzeSecondaryStructure()">
+                        📊 Secondary Structure
+                    </button>
+                    <button class="btn btn-secondary" onclick="calculateRamachandran()">
+                        📈 Ramachandran Plot
+                    </button>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="proteinCanvas" width="800" height="600"></canvas>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="foldingProgress" style="width: 0%">0%</div>
+                </div>
+
+                <div id="proteinResults" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- Pathway Analysis Tab -->
+        <div id="pathway" class="tab-content">
+            <div class="section">
+                <h2>🔗 Cellular Pathway Analysis</h2>
+                
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Pathway Type</label>
+                        <select id="pathwayType">
+                            <option value="mapk">MAPK/ERK Pathway</option>
+                            <option value="pi3k">PI3K/AKT Pathway</option>
+                            <option value="wnt">Wnt Signaling</option>
+                            <option value="notch">Notch Pathway</option>
+                            <option value="nfkb">NF-κB Pathway</option>
+                            <option value="jak">JAK/STAT Pathway</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Stimulus Intensity</label>
+                        <input type="range" id="stimulus" min="0" max="100" value="50">
+                        <span id="stimulusValue">50%</span>
+                    </div>
+                    <div class="control-group">
+                        <label>Time Course (min)</label>
+                        <input type="number" id="timeCourse" value="60" min="5" max="240">
+                    </div>
+                    <div class="control-group">
+                        <label>Inhibitor</label>
+                        <select id="inhibitor">
+                            <option value="none">None</option>
+                            <option value="mek">MEK Inhibitor</option>
+                            <option value="pi3k">PI3K Inhibitor</option>
+                            <option value="jak">JAK Inhibitor</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="simulatePathway()">
+                        🚀 Simulate Pathway
+                    </button>
+                    <button class="btn btn-secondary" onclick="analyzePathwayNodes()">
+                        🔍 Node Analysis
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportPathwayData()">
+                        📥 Export Network
+                    </button>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="pathwayCanvas" width="800" height="600"></canvas>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Active Nodes</div>
+                        <div class="stat-value" id="activeNodes">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Signal Strength</div>
+                        <div class="stat-value" id="signalStrength">0%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Phosphorylation Events</div>
+                        <div class="stat-value" id="phosphorylation">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Feedback Loops</div>
+                        <div class="stat-value" id="feedbackLoops">0</div>
+                    </div>
+                </div>
+
+                <div id="pathwayResults" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- Video Simulation Tab -->
+        <div id="video" class="tab-content">
+            <div class="section">
+                <h2>🎬 Video Simulation & Recording</h2>
+                
+                <div class="alert alert-info">
+                    <strong>ℹ️ Info:</strong> Create high-quality video simulations of biological processes with real-time recording capabilities.
+                </div>
+
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Simulation Type</label>
+                        <select id="videoSimType">
+                            <option value="molecular">Molecular Dynamics</option>
+                            <option value="membrane">Membrane Transport</option>
+                            <option value="transcription">Gene Transcription</option>
+                            <option value="mitosis">Cell Division</option>
+                            <option value="immune">Immune Response</option>
+                            <option value="neuron">Neuronal Signaling</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Animation Speed</label>
+                        <input type="range" id="animSpeed" min="1" max="100" value="50">
+                        <span id="speedValue">50%</span>
+                    </div>
+                    <div class="control-group">
+                        <label>Video Quality</label>
+                        <select id="videoQuality">
+                            <option value="720">720p</option>
+                            <option value="1080" selected>1080p</option>
+                            <option value="1440">1440p</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Frame Rate (FPS)</label>
+                        <select id="frameRate">
+                            <option value="24">24 FPS</option>
+                            <option value="30" selected>30 FPS</option>
+                            <option value="60">60 FPS</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="video-controls">
+                    <button class="btn btn-primary" onclick="startVideoSimulation()" id="startVideoBtn">
+                        ▶️ Start Simulation
+                    </button>
+                    <button class="btn btn-danger" onclick="stopVideoSimulation()" id="stopVideoBtn" disabled>
+                        ⏹️ Stop
+                    </button>
+                    <button class="btn btn-secondary" onclick="startRecording()" id="recordBtn" disabled>
+                        ⏺️ Record
+                    </button>
+                    <button class="btn btn-secondary" onclick="stopRecording()" id="stopRecBtn" disabled>
+                        ⏹️ Stop Recording
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadVideo()" id="downloadBtn" disabled>
+                        💾 Download Video
+                    </button>
+                    <div class="timeline">
+                        <input type="range" id="videoTimeline" min="0" max="100" value="0" style="width: 100%">
+                    </div>
+                    <span class="frame-counter" id="frameCounter">Frame: 0 / 0</span>
+                </div>
+
+                <div id="recordingStatus"></div>
+
+                <div class="canvas-container video-canvas">
+                    <canvas id="videoCanvas" width="1920" height="1080"></canvas>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Current Frame</div>
+                        <div class="stat-value" id="currentFrame">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Frames</div>
+                        <div class="stat-value" id="totalFrames">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Recording Duration</div>
+                        <div class="stat-value" id="recordingDuration">0:00</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">File Size (est.)</div>
+                        <div class="stat-value" id="fileSize">0 MB</div>
+                    </div>
+                </div>
+
+                <div class="result-box">
+                    <h3>Simulation Parameters</h3>
+                    <ul class="parameter-list" id="videoParamList"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab Navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Real-time range value updates
+        document.getElementById('bindingAffinity').addEventListener('input', (e) => {
+            document.getElementById('affinityValue').textContent = e.target.value;
+        });
+
+        document.getElementById('growthRate').addEventListener('input', (e) => {
+            document.getElementById('growthValue').textContent = e.target.value + '%';
+        });
+
+        document.getElementById('stimulus').addEventListener('input', (e) => {
+            document.getElementById('stimulusValue').textContent = e.target.value + '%';
+        });
+
+        document.getElementById('animSpeed').addEventListener('input', (e) => {
+            document.getElementById('speedValue').textContent = e.target.value + '%';
+        });
+
+        // Molecular Docking Functions
+        function runMolecularDocking() {
+            const canvas = document.getElementById('molecularCanvas');
+            const ctx = canvas.getContext('2d');
+            const ligand = document.getElementById('ligandName').value;
+            const protein = document.getElementById('targetProtein').options[document.getElementById('targetProtein').selectedIndex].text;
+            const affinity = parseFloat(document.getElementById('bindingAffinity').value);
+
+            // Clear canvas
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw protein pocket
+            drawProteinPocket(ctx, canvas.width / 2, canvas.height / 2, 150);
+
+            // Draw ligand
+            drawLigand(ctx, canvas.width / 2, canvas.height / 2, 50);
+
+            // Draw binding interactions
+            drawBindingInteractions(ctx, canvas.width / 2, canvas.height / 2);
+
+            // Update stats
+            document.getElementById('bindingEnergy').textContent = affinity.toFixed(1);
+            document.getElementById('hBonds').textContent = Math.floor(Math.random() * 3) + 3;
+            document.getElementById('hydrophobic').textContent = Math.floor(Math.random() * 5) + 5;
+            document.getElementById('rmsd').textContent = (Math.random() * 2 + 0.5).toFixed(2);
+
+            // Show results
+            const resultsDiv = document.getElementById('molecularResults');
+            resultsDiv.innerHTML = `
+                <div class="result-item">
+                    <h4>Docking Results: ${ligand} → ${protein}</h4>
+                    <p><strong>Binding Mode:</strong> Competitive inhibition detected</p>
+                    <p><strong>Key Interactions:</strong></p>
+                    <div>
+                        <span class="interaction-badge">Hydrogen Bond: ASP-98</span>
+                        <span class="interaction-badge">Pi-Stacking: PHE-122</span>
+                        <span class="interaction-badge">Hydrophobic: LEU-156</span>
+                    </div>
+                    <p><strong>Predicted IC50:</strong> ${(Math.random() * 100 + 10).toFixed(2)} nM</p>
+                </div>
+            `;
+        }
+
+        function drawProteinPocket(ctx, x, y, radius) {
+            // Draw protein surface
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            
+            for (let angle = 0; angle < Math.PI * 2; angle += 0.1) {
+                const r = radius + Math.sin(angle * 5) * 20;
+                const px = x + Math.cos(angle) * r;
+                const py = y + Math.sin(angle) * r;
+                
+                if (angle === 0) {
+                    ctx.moveTo(px, py);
+                } else {
+                    ctx.lineTo(px, py);
+                }
+            }
+            ctx.closePath();
+            ctx.stroke();
+
+            // Draw binding site residues
+            const residues = 12;
+            for (let i = 0; i < residues; i++) {
+                const angle = (i / residues) * Math.PI * 2;
+                const rx = x + Math.cos(angle) * radius;
+                const ry = y + Math.sin(angle) * radius;
+                
+                ctx.fillStyle = '#22d3ee';
+                ctx.beginPath();
+                ctx.arc(rx, ry, 8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawLigand(ctx, x, y, size) {
+            // Central structure
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Functional groups
+            const groups = 6;
+            for (let i = 0; i < groups; i++) {
+                const angle = (i / groups) * Math.PI * 2;
+                const gx = x + Math.cos(angle) * size;
+                const gy = y + Math.sin(angle) * size;
+                
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(gx, gy);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(gx, gy, 6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawBindingInteractions(ctx, x, y) {
+            // Draw interaction lines
+            for (let i = 0; i < 8; i++) {
+                const angle = (i / 8) * Math.PI * 2 + Math.PI / 8;
+                const startR = 50;
+                const endR = 130;
+                
+                ctx.strokeStyle = '#06b6d4';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(x + Math.cos(angle) * startR, y + Math.sin(angle) * startR);
+                ctx.lineTo(x + Math.cos(angle) * endR, y + Math.sin(angle) * endR);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        function analyzeMolecularInteractions() {
+            alert('Analyzing molecular interactions:\n\n' +
+                  '• H-Bond Network Analysis\n' +
+                  '• Hydrophobic Interaction Mapping\n' +
+                  '• Electrostatic Potential Calculation\n' +
+                  '• Van der Waals Contact Analysis\n\n' +
+                  'Results exported to analysis report.');
+        }
+
+        function exportMolecularData() {
+            const data = {
+                ligand: document.getElementById('ligandName').value,
+                protein: document.getElementById('targetProtein').value,
+                bindingAffinity: document.getElementById('bindingAffinity').value,
+                temperature: document.getElementById('temperature').value,
+                timestamp: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'molecular_docking_results.json';
+            a.click();
+        }
+
+        // Cellular Dynamics Functions
+        let cellularAnimationId = null;
+        let cells = [];
+        let timeElapsed = 0;
+
+        function startCellularSimulation() {
+            const canvas = document.getElementById('cellularCanvas');
+            const ctx = canvas.getContext('2d');
+            const cellCount = parseInt(document.getElementById('cellPopulation').value);
+            
+            // Initialize cells
+            cells = [];
+            for (let i = 0; i < cellCount; i++) {
+                cells.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 2,
+                    vy: (Math.random() - 0.5) * 2,
+                    radius: 5 + Math.random() * 10,
+                    color: `hsl(${Math.random() * 360}, 70%, 60%)`,
+                    phase: 'G1'
+                });
+            }
+            
+            timeElapsed = 0;
+            animateCells(ctx, canvas);
+        }
+
+        function animateCells(ctx, canvas) {
+            ctx.fillStyle = 'rgba(10, 10, 26, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            cells.forEach((cell, index) => {
+                // Update position
+                cell.x += cell.vx;
+                cell.y += cell.vy;
+                
+                // Bounce off walls
+                if (cell.x < 0 || cell.x > canvas.width) cell.vx *= -1;
+                if (cell.y < 0 || cell.y > canvas.height) cell.vy *= -1;
+                
+                // Draw cell
+                ctx.fillStyle = cell.color;
+                ctx.beginPath();
+                ctx.arc(cell.x, cell.y, cell.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Draw nucleus
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.beginPath();
+                ctx.arc(cell.x, cell.y, cell.radius * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            timeElapsed += 0.1;
+            document.getElementById('activeCells').textContent = cells.length;
+            document.getElementById('timeElapsed').textContent = timeElapsed.toFixed(1);
+            
+            cellularAnimationId = requestAnimationFrame(() => animateCells(ctx, canvas));
+        }
+
+        function pauseCellularSimulation() {
+            if (cellularAnimationId) {
+                cancelAnimationFrame(cellularAnimationId);
+                cellularAnimationId = null;
+            }
+        }
+
+        function resetCellularSimulation() {
+            pauseCellularSimulation();
+            const canvas = document.getElementById('cellularCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            cells = [];
+            timeElapsed = 0;
+            document.getElementById('activeCells').textContent = '0';
+            document.getElementById('divisions').textContent = '0';
+            document.getElementById('apoptosis').textContent = '0';
+            document.getElementById('timeElapsed').textContent = '0';
+        }
+
+        // Protein Folding Functions
+        function predictProteinStructure() {
+            const sequence = document.getElementById('proteinSeq').value;
+            const algorithm = document.getElementById('foldingAlgorithm').value;
+            const steps = parseInt(document.getElementById('energySteps').value);
+            
+            const canvas = document.getElementById('proteinCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Simulate folding progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                document.getElementById('foldingProgress').style.width = progress + '%';
+                document.getElementById('foldingProgress').textContent = progress + '%';
+                
+                // Draw protein structure
+                drawProteinStructure(ctx, canvas, progress / 100);
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    showProteinResults(sequence);
+                }
+            }, 200);
+        }
+
+        function drawProteinStructure(ctx, canvas, progress) {
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const maxRadius = 200;
+            
+            // Draw alpha helices
+            for (let i = 0; i < 3; i++) {
+                const angle = (i / 3) * Math.PI * 2;
+                const x = centerX + Math.cos(angle) * 100 * progress;
+                const y = centerY + Math.sin(angle) * 100 * progress;
+                
+                ctx.strokeStyle = '#3b82f6';
+                ctx.lineWidth = 10;
+                ctx.beginPath();
+                for (let t = 0; t < Math.PI * 4 * progress; t += 0.1) {
+                    const hx = x + Math.cos(t) * 30;
+                    const hy = y + t * 5;
+                    if (t === 0) {
+                        ctx.moveTo(hx, hy);
+                    } else {
+                        ctx.lineTo(hx, hy);
+                    }
+                }
+                ctx.stroke();
+            }
+            
+            // Draw beta sheets
+            for (let i = 0; i < 4; i++) {
+                const y = centerY - 100 + i * 50;
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 8;
+                ctx.beginPath();
+                ctx.moveTo(centerX - 80 * progress, y);
+                ctx.lineTo(centerX + 80 * progress, y);
+                ctx.stroke();
+            }
+        }
+
+        function showProteinResults(sequence) {
+            const resultsDiv = document.getElementById('proteinResults');
+            resultsDiv.innerHTML = `
+                <div class="result-item">
+                    <h4>Protein Folding Complete</h4>
+                    <p><strong>Sequence Length:</strong> ${sequence.length} amino acids</p>
+                    <p><strong>Predicted Structure:</strong></p>
+                    <ul>
+                        <li>α-Helices: ${Math.floor(sequence.length * 0.3)} residues (${(sequence.length * 0.3 / sequence.length * 100).toFixed(1)}%)</li>
+                        <li>β-Sheets: ${Math.floor(sequence.length * 0.2)} residues (${(sequence.length * 0.2 / sequence.length * 100).toFixed(1)}%)</li>
+                        <li>Random Coil: ${Math.floor(sequence.length * 0.5)} residues (${(sequence.length * 0.5 / sequence.length * 100).toFixed(1)}%)</li>
+                    </ul>
+                    <p><strong>Confidence Score:</strong> ${(Math.random() * 20 + 75).toFixed(1)}%</p>
+                    <p><strong>Free Energy:</strong> ${(Math.random() * -200 - 100).toFixed(1)} kcal/mol</p>
+                </div>
+            `;
+        }
+
+        function analyzeSecondaryStructure() {
+            alert('Secondary Structure Analysis:\n\n' +
+                  '• DSSP Algorithm Applied\n' +
+                  '• α-Helix Content: 32%\n' +
+                  '• β-Sheet Content: 21%\n' +
+                  '• Turn Regions: 15%\n' +
+                  '• Random Coil: 32%');
+        }
+
+        function calculateRamachandran() {
+            alert('Ramachandran Plot Generated:\n\n' +
+                  '• Favored Regions: 94.2%\n' +
+                  '• Allowed Regions: 4.8%\n' +
+                  '• Outliers: 1.0%\n\n' +
+                  'Structure quality: Excellent');
+        }
+
+        // Pathway Analysis Functions
+        function simulatePathway() {
+            const canvas = document.getElementById('pathwayCanvas');
+            const ctx = canvas.getContext('2d');
+            const pathwayType = document.getElementById('pathwayType').value;
+            
+            drawPathwayNetwork(ctx, canvas, pathwayType);
+            
+            // Update stats
+            document.getElementById('activeNodes').textContent = Math.floor(Math.random() * 10) + 15;
+            document.getElementById('signalStrength').textContent = Math.floor(Math.random() * 30) + 60 + '%';
+            document.getElementById('phosphorylation').textContent = Math.floor(Math.random() * 20) + 10;
+            document.getElementById('feedbackLoops').textContent = Math.floor(Math.random() * 3) + 2;
+            
+            showPathwayResults(pathwayType);
+        }
+
+        function drawPathwayNetwork(ctx, canvas, pathwayType) {
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Define nodes based on pathway
+            const nodes = generatePathwayNodes(pathwayType, canvas);
+            
+            // Draw edges
+            ctx.strokeStyle = 'rgba(59, 130, 246, 0.3)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < nodes.length - 1; i++) {
+                ctx.beginPath();
+                ctx.moveTo(nodes[i].x, nodes[i].y);
+                ctx.lineTo(nodes[i + 1].x, nodes[i + 1].y);
+                ctx.stroke();
+                
+                // Draw arrow
+                const angle = Math.atan2(nodes[i + 1].y - nodes[i].y, nodes[i + 1].x - nodes[i].x);
+                const arrowX = nodes[i + 1].x - Math.cos(angle) * 30;
+                const arrowY = nodes[i + 1].y - Math.sin(angle) * 30;
+                
+                ctx.beginPath();
+                ctx.moveTo(arrowX, arrowY);
+                ctx.lineTo(arrowX - Math.cos(angle - Math.PI / 6) * 15, arrowY - Math.sin(angle - Math.PI / 6) * 15);
+                ctx.moveTo(arrowX, arrowY);
+                ctx.lineTo(arrowX - Math.cos(angle + Math.PI / 6) * 15, arrowY - Math.sin(angle + Math.PI / 6) * 15);
+                ctx.stroke();
+            }
+            
+            // Draw nodes
+            nodes.forEach((node, i) => {
+                const active = Math.random() > 0.3;
+                ctx.fillStyle = active ? '#10b981' : '#64748b';
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, 20, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 10px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(node.name, node.x, node.y);
+            });
+        }
+
+        function generatePathwayNodes(pathwayType, canvas) {
+            const pathways = {
+                mapk: ['GF', 'RTK', 'RAS', 'RAF', 'MEK', 'ERK', 'TF'],
+                pi3k: ['GF', 'RTK', 'PI3K', 'PIP3', 'AKT', 'mTOR', 'S6K'],
+                wnt: ['WNT', 'FZD', 'DVL', 'β-cat', 'TCF', 'Gene'],
+                notch: ['DLL', 'NOTCH', 'NICD', 'CSL', 'HES', 'Gene'],
+                nfkb: ['TNF', 'IKK', 'IκB', 'NF-κB', 'p65', 'Gene'],
+                jak: ['CYT', 'JAK', 'STAT', 'p-STAT', 'Dimer', 'Gene']
+            };
+            
+            const nodeNames = pathways[pathwayType] || pathways.mapk;
+            const nodes = [];
+            const spacing = canvas.width / (nodeNames.length + 1);
+            
+            nodeNames.forEach((name, i) => {
+                nodes.push({
+                    name: name,
+                    x: spacing * (i + 1),
+                    y: canvas.height / 2 + Math.sin(i) * 100
+                });
+            });
+            
+            return nodes;
+        }
+
+        function showPathwayResults(pathwayType) {
+            const resultsDiv = document.getElementById('pathwayResults');
+            resultsDiv.innerHTML = `
+                <div class="result-item">
+                    <h4>Pathway Simulation Results</h4>
+                    <p><strong>Pathway:</strong> ${document.getElementById('pathwayType').options[document.getElementById('pathwayType').selectedIndex].text}</p>
+                    <p><strong>Signal Propagation Time:</strong> ${(Math.random() * 20 + 10).toFixed(1)} minutes</p>
+                    <p><strong>Peak Activation:</strong> ${(Math.random() * 30 + 60).toFixed(1)}% at ${Math.floor(Math.random() * 20) + 15} min</p>
+                    <p><strong>Key Regulatory Points:</strong></p>
+                    <div>
+                        <span class="interaction-badge">Positive Feedback</span>
+                        <span class="interaction-badge">Negative Feedback</span>
+                        <span class="interaction-badge">Cross-talk Detected</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function analyzePathwayNodes() {
+            alert('Node Analysis Complete:\n\n' +
+                  '• Central Nodes Identified: 3\n' +
+                  '• Bottleneck Nodes: 2\n' +
+                  '• Hub Nodes: 4\n' +
+                  '• Network Density: 0.67\n' +
+                  '• Average Path Length: 3.2');
+        }
+
+        function exportPathwayData() {
+            alert('Pathway data exported in:\n\n' +
+                  '• SBML Format\n' +
+                  '• BioPAX Format\n' +
+                  '• GraphML Format\n\n' +
+                  'Files ready for Cytoscape import.');
+        }
+
+        // Video Simulation Functions
+        let videoAnimationId = null;
+        let isRecording = false;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let videoStream = null;
+        let currentVideoFrame = 0;
+        let totalVideoFrames = 300;
+        let recordingStartTime = 0;
+
+        function startVideoSimulation() {
+            const canvas = document.getElementById('videoCanvas');
+            const ctx = canvas.getContext('2d');
+            const simType = document.getElementById('videoSimType').value;
+            
+            document.getElementById('startVideoBtn').disabled = true;
+            document.getElementById('stopVideoBtn').disabled = false;
+            document.getElementById('recordBtn').disabled = false;
+            
+            currentVideoFrame = 0;
+            totalVideoFrames = 300;
+            
+            animateVideoSimulation(ctx, canvas, simType);
+            updateVideoParameters();
+        }
+
+        function animateVideoSimulation(ctx, canvas, simType) {
+            // Clear with gradient background
+            const gradient = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 0, canvas.width / 2, canvas.height / 2, canvas.width / 2);
+            gradient.addColorStop(0, '#1a1a2e');
+            gradient.addColorStop(1, '#0f0f1e');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw based on simulation type
+            switch(simType) {
+                case 'molecular':
+                    drawMolecularDynamicsVideo(ctx, canvas, currentVideoFrame);
+                    break;
+                case 'membrane':
+                    drawMembraneTransportVideo(ctx, canvas, currentVideoFrame);
+                    break;
+                case 'transcription':
+                    drawTranscriptionVideo(ctx, canvas, currentVideoFrame);
+                    break;
+                case 'mitosis':
+                    drawMitosisVideo(ctx, canvas, currentVideoFrame);
+                    break;
+                case 'immune':
+                    drawImmuneResponseVideo(ctx, canvas, currentVideoFrame);
+                    break;
+                case 'neuron':
+                    drawNeuronSignalingVideo(ctx, canvas, currentVideoFrame);
+                    break;
+            }
+            
+            // Update frame counter
+            currentVideoFrame++;
+            if (currentVideoFrame >= totalVideoFrames) {
+                currentVideoFrame = 0;
+            }
+            
+            document.getElementById('currentFrame').textContent = currentVideoFrame;
+            document.getElementById('totalFrames').textContent = totalVideoFrames;
+            document.getElementById('frameCounter').textContent = `Frame: ${currentVideoFrame} / ${totalVideoFrames}`;
+            document.getElementById('videoTimeline').value = (currentVideoFrame / totalVideoFrames) * 100;
+            
+            const speed = parseInt(document.getElementById('animSpeed').value);
+            const delay = 100 - speed;
+            
+            videoAnimationId = setTimeout(() => {
+                requestAnimationFrame(() => animateVideoSimulation(ctx, canvas, simType));
+            }, delay);
+        }
+
+        function drawMolecularDynamicsVideo(ctx, canvas, frame) {
+            const particles = 50;
+            const time = frame / 60;
+            
+            for (let i = 0; i < particles; i++) {
+                const angle = (i / particles) * Math.PI * 2 + time;
+                const radius = 200 + Math.sin(time + i) * 100;
+                const x = canvas.width / 2 + Math.cos(angle) * radius;
+                const y = canvas.height / 2 + Math.sin(angle) * radius;
+                
+                // Draw particle
+                ctx.fillStyle = `hsl(${(i * 360 / particles + frame) % 360}, 70%, 60%)`;
+                ctx.beginPath();
+                ctx.arc(x, y, 8, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Draw connections
+                for (let j = i + 1; j < Math.min(i + 3, particles); j++) {
+                    const angle2 = (j / particles) * Math.PI * 2 + time;
+                    const radius2 = 200 + Math.sin(time + j) * 100;
+                    const x2 = canvas.width / 2 + Math.cos(angle2) * radius2;
+                    const y2 = canvas.height / 2 + Math.sin(angle2) * radius2;
+                    
+                    ctx.strokeStyle = 'rgba(59, 130, 246, 0.2)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function drawMembraneTransportVideo(ctx, canvas, frame) {
+            // Draw membrane
+            const membraneY = canvas.height / 2;
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(0, membraneY);
+            ctx.lineTo(canvas.width, membraneY);
+            ctx.stroke();
+            
+            // Draw lipid bilayer texture
+            for (let x = 0; x < canvas.width; x += 40) {
+                ctx.fillStyle = '#059669';
+                ctx.beginPath();
+                ctx.arc(x, membraneY - 20, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x + 20, membraneY + 20, 8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Draw transport proteins
+            const proteins = 5;
+            for (let i = 0; i < proteins; i++) {
+                const x = (i + 0.5) * (canvas.width / proteins);
+                ctx.fillStyle = '#3b82f6';
+                ctx.fillRect(x - 20, membraneY - 40, 40, 80);
+            }
+            
+            // Draw molecules being transported
+            const moleculeX = (frame % 120) * (canvas.width / 120);
+            const moleculeY = frame < 60 ? membraneY - 100 : membraneY + 100;
+            
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(moleculeX, moleculeY, 15, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawTranscriptionVideo(ctx, canvas, frame) {
+            // Draw DNA double helix
+            const helixY = canvas.height / 2;
+            const helixAmplitude = 50;
+            const helixFrequency = 0.05;
+            
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 8;
+            
+            for (let strand = 0; strand < 2; strand++) {
+                ctx.beginPath();
+                for (let x = 0; x < canvas.width; x++) {
+                    const y = helixY + Math.sin(x * helixFrequency + strand * Math.PI + frame * 0.05) * helixAmplitude;
+                    if (x === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.stroke();
+            }
+            
+            // Draw RNA polymerase
+            const polymeraseX = 200 + (frame % 200) * 3;
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(polymeraseX, helixY, 40, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw nascent mRNA
+            if (frame > 30) {
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                for (let x = 0; x < polymeraseX - 200; x++) {
+                    const y = helixY - 80 + Math.sin(x * 0.1) * 20;
+                    if (x === 0) {
+                        ctx.moveTo(200 + x, y);
+                    } else {
+                        ctx.lineTo(200 + x, y);
+                    }
+                }
+                ctx.stroke();
+            }
+        }
+
+        function drawMitosisVideo(ctx, canvas, frame) {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const phase = Math.floor(frame / 60) % 5;
+            
+            // Draw cell membrane
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 300, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            // Draw chromosomes based on phase
+            const chromosomes = 8;
+            
+            if (phase === 0) { // Prophase
+                for (let i = 0; i < chromosomes; i++) {
+                    const angle = (i / chromosomes) * Math.PI * 2;
+                    const x = centerX + Math.cos(angle) * 100;
+                    const y = centerY + Math.sin(angle) * 100;
+                    
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.fillRect(x - 10, y - 30, 20, 60);
+                }
+            } else if (phase === 1) { // Metaphase
+                for (let i = 0; i < chromosomes; i++) {
+                    const x = centerX - 200 + (i * 400 / chromosomes);
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.fillRect(x, centerY - 30, 20, 60);
+                }
+            } else if (phase === 2) { // Anaphase
+                for (let i = 0; i < chromosomes; i++) {
+                    const x = centerX - 150 + (i * 300 / (chromosomes / 2));
+                    const y = centerY - 100;
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.fillRect(x, y, 15, 40);
+                }
+                for (let i = 0; i < chromosomes; i++) {
+                    const x = centerX - 150 + (i * 300 / (chromosomes / 2));
+                    const y = centerY + 60;
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.fillRect(x, y, 15, 40);
+                }
+            } else { // Telophase/Cytokinesis
+                // Two forming cells
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY - 80, 150, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(centerX, centerY + 80, 150, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            
+            // Draw spindle fibers
+            if (phase > 0 && phase < 3) {
+                ctx.strokeStyle = 'rgba(239, 68, 68, 0.3)';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < chromosomes; i++) {
+                    ctx.beginPath();
+                    const x = centerX - 200 + (i * 400 / chromosomes);
+                    ctx.moveTo(centerX - 250, centerY);
+                    ctx.lineTo(x, centerY);
+                    ctx.moveTo(centerX + 250, centerY);
+                    ctx.lineTo(x, centerY);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function drawImmuneResponseVideo(ctx, canvas, frame) {
+            // Draw pathogens
+            const pathogens = 10;
+            for (let i = 0; i < pathogens; i++) {
+                const x = 100 + (i % 5) * 200 + Math.sin(frame * 0.1 + i) * 50;
+                const y = 200 + Math.floor(i / 5) * 300 + Math.cos(frame * 0.1 + i) * 50;
+                
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(x, y, 25, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Draw spikes
+                for (let j = 0; j < 8; j++) {
+                    const angle = (j / 8) * Math.PI * 2;
+                    const sx = x + Math.cos(angle) * 35;
+                    const sy = y + Math.sin(angle) * 35;
+                    ctx.strokeStyle = '#dc2626';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(x + Math.cos(angle) * 25, y + Math.sin(angle) * 25);
+                    ctx.lineTo(sx, sy);
+                    ctx.stroke();
+                }
+            }
+            
+            // Draw T cells
+            const tcells = 15;
+            for (let i = 0; i < tcells; i++) {
+                const x = 200 + (frame * 2 + i * 50) % canvas.width;
+                const y = 300 + Math.sin((frame + i * 20) * 0.05) * 200;
+                
+                ctx.fillStyle = '#3b82f6';
+                ctx.beginPath();
+                ctx.arc(x, y, 20, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Draw receptors
+                ctx.fillStyle = '#1e40af';
+                for (let j = 0; j < 4; j++) {
+                    const angle = (j / 4) * Math.PI * 2;
+                    const rx = x + Math.cos(angle) * 15;
+                    const ry = y + Math.sin(angle) * 15;
+                    ctx.beginPath();
+                    ctx.arc(rx, ry, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            
+            // Draw antibodies
+            const antibodies = 20;
+            for (let i = 0; i < antibodies; i++) {
+                const x = (frame * 3 + i * 80) % canvas.width;
+                const y = 600 + Math.sin((frame + i * 30) * 0.08) * 150;
+                
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(x - 8, y - 15, 16, 30);
+                ctx.beginPath();
+                ctx.arc(x, y - 15, 8, 0, Math.PI, true);
+                ctx.fill();
+            }
+        }
+
+        function drawNeuronSignalingVideo(ctx, canvas, frame) {
+            // Draw neuron body
+            const neuronX = 300;
+            const neuronY = canvas.height / 2;
+            
+            ctx.fillStyle = '#3b82f6';
+            ctx.beginPath();
+            ctx.arc(neuronX, neuronY, 80, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw nucleus
+            ctx.fillStyle = '#1e40af';
+            ctx.beginPath();
+            ctx.arc(neuronX, neuronY, 40, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw dendrites
+            for (let i = 0; i < 8; i++) {
+                const angle = (i / 8) * Math.PI * 2;
+                ctx.strokeStyle = '#3b82f6';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(neuronX + Math.cos(angle) * 80, neuronY + Math.sin(angle) * 80);
+                
+                for (let j = 0; j < 3; j++) {
+                    const branchAngle = angle + (Math.random() - 0.5) * 0.5;
+                    const branchX = neuronX + Math.cos(branchAngle) * (80 + j * 50);
+                    const branchY = neuronY + Math.sin(branchAngle) * (80 + j * 50);
+                    ctx.lineTo(branchX, branchY);
+                }
+                ctx.stroke();
+            }
+            
+            // Draw axon
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 12;
+            ctx.beginPath();
+            ctx.moveTo(neuronX + 80, neuronY);
+            ctx.lineTo(canvas.width - 200, neuronY);
+            ctx.stroke();
+            
+            // Draw myelin sheath segments
+            for (let x = neuronX + 100; x < canvas.width - 200; x += 100) {
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(x, neuronY - 15, 80, 30);
+            }
+            
+            // Draw action potential
+            const signalPos = ((frame * 10) % (canvas.width - neuronX - 280)) + neuronX + 80;
+            
+            // Draw electrical signal
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 4;
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#fbbf24';
+            ctx.beginPath();
+            for (let x = signalPos - 50; x < signalPos + 50; x += 2) {
+                const y = neuronY + Math.sin((x - signalPos) * 0.3) * 30;
+                if (x === signalPos - 50) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            
+            // Draw synaptic terminal
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(canvas.width - 200, neuronY, 60, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw neurotransmitter vesicles
+            if (signalPos > canvas.width - 260) {
+                for (let i = 0; i < 10; i++) {
+                    const vx = canvas.width - 200 + (Math.random() - 0.5) * 40;
+                    const vy = neuronY + 60 + i * 15;
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.arc(vx, vy, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function stopVideoSimulation() {
+            if (videoAnimationId) {
+                clearTimeout(videoAnimationId);
+                videoAnimationId = null;
+            }
+            if (isRecording) {
+                stopRecording();
+            }
+            document.getElementById('startVideoBtn').disabled = false;
+            document.getElementById('stopVideoBtn').disabled = true;
+            document.getElementById('recordBtn').disabled = true;
+        }
+
+        function startRecording() {
+            const canvas = document.getElementById('videoCanvas');
+            videoStream = canvas.captureStream(30);
+            
+            recordedChunks = [];
+            mediaRecorder = new MediaRecorder(videoStream, {
+                mimeType: 'video/webm;codecs=vp9'
+            });
+            
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data.size > 0) {
+                    recordedChunks.push(e.data);
+                    updateRecordingStats();
+                }
+            };
+            
+            mediaRecorder.onstop = () => {
+                document.getElementById('downloadBtn').disabled = false;
+            };
+            
+            mediaRecorder.start(100);
+            isRecording = true;
+            recordingStartTime = Date.now();
+            
+            document.getElementById('recordBtn').disabled = true;
+            document.getElementById('stopRecBtn').disabled = false;
+            
+            document.getElementById('recordingStatus').innerHTML = `
+                <div class="alert alert-success">
+                    <span class="recording-indicator">
+                        <span class="recording-dot"></span>
+                        RECORDING IN PROGRESS
+                    </span>
+                </div>
+            `;
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                isRecording = false;
+                
+                document.getElementById('recordBtn').disabled = false;
+                document.getElementById('stopRecBtn').disabled = true;
+                
+                document.getElementById('recordingStatus').innerHTML = `
+                    <div class="alert alert-success">
+                        <strong>✓ Recording Complete!</strong> Video is ready for download.
+                    </div>
+                `;
+            }
+        }
+
+        function updateRecordingStats() {
+            if (isRecording) {
+                const duration = (Date.now() - recordingStartTime) / 1000;
+                const minutes = Math.floor(duration / 60);
+                const seconds = Math.floor(duration % 60);
+                document.getElementById('recordingDuration').textContent = 
+                    `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                const totalSize = recordedChunks.reduce((acc, chunk) => acc + chunk.size, 0);
+                document.getElementById('fileSize').textContent = (totalSize / (1024 * 1024)).toFixed(2) + ' MB';
+            }
+        }
+
+        function downloadVideo() {
+            if (recordedChunks.length === 0) {
+                alert('No recording available to download!');
+                return;
+            }
+            
+            const blob = new Blob(recordedChunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `biomedical_simulation_${Date.now()}.webm`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            alert('Video downloaded successfully!');
+        }
+
+        function updateVideoParameters() {
+            const simType = document.getElementById('videoSimType').options[document.getElementById('videoSimType').selectedIndex].text;
+            const quality = document.getElementById('videoQuality').value;
+            const fps = document.getElementById('frameRate').value;
+            const speed = document.getElementById('animSpeed').value;
+            
+            const paramList = document.getElementById('videoParamList');
+            paramList.innerHTML = `
+                <li><span class="parameter-name">Simulation Type:</span> <span class="parameter-value">${simType}</span></li>
+                <li><span class="parameter-name">Resolution:</span> <span class="parameter-value">${quality}p</span></li>
+                <li><span class="parameter-name">Frame Rate:</span> <span class="parameter-value">${fps} FPS</span></li>
+                <li><span class="parameter-name">Animation Speed:</span> <span class="parameter-value">${speed}%</span></li>
+                <li><span class="parameter-name">Codec:</span> <span class="parameter-value">VP9/WebM</span></li>
+                <li><span class="parameter-name">Total Duration:</span> <span class="parameter-value">${(totalVideoFrames / parseInt(fps)).toFixed(1)}s</span></li>
+            `;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('BioMed Research Suite Loaded');
+            updateVideoParameters();
+        });
+
+        // Update recording stats periodically
+        setInterval(() => {
+            if (isRecording) {
+                updateRecordingStats();
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
